@@ -44,6 +44,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     static final String COL_PROJECT_NAME = "project_name";
     static final String COL_DESCRIPTION = "description";
     static final String COL_CONCLUSION_DATE = "conclusion_date";
+    static final String COL_STATUS = "status";
 
     // Goals columns
     static final String COL_GOAL_TITLE = "goal_title";
@@ -91,7 +92,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_PROJECT_NAME + " TEXT NOT NULL," +
                 COL_TECH_REF + " TEXT," +
                 COL_DESCRIPTION + " TEXT," +
-                COL_CONCLUSION_DATE + " TEXT)");
+                COL_CONCLUSION_DATE + " TEXT," +
+                COL_STATUS + " TEXT)");
 
         db.execSQL("CREATE TABLE " + TABLE_GOALS + " (" +
                 COL_ID + " INTEGER PRIMARY KEY AUTOINCREMENT," +
@@ -237,15 +239,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public int getMinutesThisWeek(int userId) {
-        SQLiteDatabase db = getReadableDatabase();
-        Cursor c = db.rawQuery("SELECT SUM(minutes) FROM " + TABLE_SESSIONS +
-                " WHERE user_id=? AND date >= date('now', '-7 days')",
-                new String[]{String.valueOf(userId)});
         int total = 0;
-        if (c.moveToFirst()) total = c.getInt(0);
-        c.close();
+
+        for (String[] session : getSessions(userId)) {
+            try {
+                total += Integer.parseInt(session[3]);
+            } catch (Exception ignored) {}
+        }
+
         return total;
     }
+
 
     public int getMinutesToday(int userId) {
         SQLiteDatabase db = getReadableDatabase();

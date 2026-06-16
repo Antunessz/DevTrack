@@ -5,9 +5,12 @@ import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Button;
 import android.widget.Toast;
+import android.app.DatePickerDialog;
+import java.util.Calendar;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -119,6 +122,57 @@ public class ProjectsActivity extends AppCompatActivity {
 
         EditText etData = new EditText(this);
         etData.setHint("Data de Conclusão");
+        etData.setFocusable(false);
+        etData.setClickable(true);
+
+        etData.setOnClickListener(v -> {
+
+            Calendar calendar = Calendar.getInstance();
+
+            int ano = calendar.get(Calendar.YEAR);
+            int mes = calendar.get(Calendar.MONTH);
+            int dia = calendar.get(Calendar.DAY_OF_MONTH);
+
+            DatePickerDialog datePicker = new DatePickerDialog(
+                    ProjectsActivity.this,
+                    (view, year, month, dayOfMonth) -> {
+
+                        String dataSelecionada =
+                                String.format("%02d/%02d/%d",
+                                        dayOfMonth,
+                                        month + 1,
+                                        year);
+
+                        etData.setText(dataSelecionada);
+                    },
+                    ano,
+                    mes,
+                    dia
+            );
+
+            datePicker.show();
+        });
+
+        Spinner spStatus = new Spinner(this);
+
+        String[] status = {
+                "Não iniciado",
+                "Em andamento",
+                "Concluído"
+        };
+
+        ArrayAdapter<String> adapter =
+                new ArrayAdapter<>(
+                        this,
+                        android.R.layout.simple_spinner_item,
+                        status
+                );
+
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        spStatus.setAdapter(adapter);
 
         layout.addView(etNome);
         layout.addView(etTech);
